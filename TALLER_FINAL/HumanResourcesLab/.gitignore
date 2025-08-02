@@ -1,0 +1,37 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build
+bin/
+obj/
+out/
+
+# NuGet
+*.nupkg
+packages/
+project.lock.json
+
+# Rider
+.idea/
+
+# Logs
+*.log
+
+# DotCover
+*.dcvr
+
+# User secrets
+secrets.json
+
+# Local DBs
+*.mdf
+*.ldf
+
+# Publish
+.publish/
+
+# OS-generated
+.DS_Store
+Thumbs.db

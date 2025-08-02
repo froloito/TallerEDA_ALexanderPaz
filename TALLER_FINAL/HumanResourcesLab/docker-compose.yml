@@ -1,0 +1,89 @@
+services:
+    sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        environment:
+            - ACCEPT_EULA=Y
+            - SA_PASSWORD=YourStrong@Passw0rd
+            - MSSQL_AGENT_ENABLED=true
+        ports:
+            - "1433:1433"
+        volumes:
+            - sqlserver_data:/var/opt/mssql
+        networks:
+            - orders-network
+
+    # ComosDB Emulator
+    cosmosdb:
+        image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:latest
+        ports:
+            - "8081:8081"
+        environment:
+            - AZURE_COSMOS_EMULATOR_PARTITION_COUNT=1
+            - AZURE_COSMOS_EMULATOR_ENABLE_DATA_PERSISTENCE=true
+        volumes:
+            - cosmosdb_data:/data
+        networks:
+            - orders-network
+    rabbitmq:
+        image: rabbitmq:3-management-alpine
+        container_name: orders-rabbitmq
+        environment:
+            - RABBITMQ_DEFAULT_USER=admin
+            - RABBITMQ_DEFAULT_PASS=admin123
+        ports:
+            -  "5672:5672"
+            -  "15672:15672" 
+        volumes:
+            - rabbitmq_data:/var/lib/rabbitmq
+        networks:
+            - orders-network
+    # Redis para Cache
+    redis:
+        image: redis:7-alpine
+        container_name: redis
+        ports:
+          - "6379:6379"
+        volumes:
+          - redis_data:/data
+        networks:
+          - orders-network 
+    postgresql:
+        image: postgres:latest # Imagen oficial de PostgreSQL
+        container_name: postgresql
+        ports:
+          - "5432:5432"
+        environment:
+          - POSTGRES_DB=storedbmain
+          - POSTGRES_USER=postgres
+          - POSTGRES_PASSWORD=MySecretPassword@123
+        volumes:
+          - postgresql_data:/var/lib/postgresql/data # Persistencia de datos
+        healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U postgres"]
+          interval: 10s
+          timeout: 15s
+          retries: 5
+    # customers-api:
+    #     build:
+    #         context: .
+    #         dockerfile: src/Services/Customers/Customers.Api/Dockerfile
+    #     ports:
+    #         - "5003:8080"
+    #     environment:
+    #         - ASPNETCORE_ENVIRONMENT=Development
+    #         - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=CustomersDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=true;
+    #     depends_on:
+    #         - sqlserver
+    #     networks:
+    #         - orders-network
+
+networks:
+    orders-network:
+        driver: bridge
+
+volumes:
+    sqlserver_data:
+    cosmosdb_data:
+    rabbitmq_data:
+    redis_data:
+    postgresql_data:
